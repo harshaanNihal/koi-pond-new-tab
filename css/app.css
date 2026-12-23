@@ -1,0 +1,261 @@
+/* base */
+html { background: var(--bg); }
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  caret-color: var(--accent);
+}
+
+::selection { background: var(--accent); color: var(--bg); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.pond { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.pond canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pond__code { opacity: var(--code-texture); }
+
+/* still rendered, so live regions announce, but never a gap */
+.sr-only, .todos__status:empty {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.sr-only { padding: 0; margin: -1px; border: 0; }
+
+/* layout */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-7);
+  row-gap: var(--space-3);
+  justify-items: start;
+  padding: var(--page-pad);
+  min-height: 100dvh;
+}
+.hero { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+
+/* hero */
+.clock {
+  font-size: clamp(64px, 8vw, 96px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+.clock__date, .quote__group { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.clock__date { display: block; margin-bottom: var(--space-2); }
+.clock__period { font-size: max(.2em, 13px); font-weight: 500; letter-spacing: .04em; margin-left: .6em; color: var(--text-muted); } /* sits on the digits' baseline */
+.clock__date + .clock__period { margin: 0 .6em 0 0; } /* period-first locales */
+
+.greeting { max-width: 100%; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.3; font-weight: 400; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.greeting__hello { color: var(--text-muted); }
+.greeting__name { color: var(--accent); font-weight: 500; text-align: left; }
+.greeting__name:hover { text-decoration: underline; text-underline-offset: .22em; }
+.greeting__form { margin-top: var(--space-3); }
+.greeting__form .field { width: min(320px, 100%); font-size: 18px; }
+
+/* glass and fields */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-panel);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.field {
+  width: 100%;
+  height: var(--row-h);
+  padding: 0 var(--space-4);
+  background: var(--field-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-field);
+  transition: background-color var(--dur) var(--ease);
+}
+.field::placeholder { color: var(--placeholder); opacity: 1; }
+.field:hover { background: var(--hover-bg); }
+.field:focus-visible { outline-offset: -2px; border-color: var(--accent); }
+
+/* buttons */
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none;
+  width: var(--icon-btn); height: var(--icon-btn);
+  border-radius: var(--radius-field);
+  opacity: .6;
+  transition: opacity var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.todo:is(:hover, :focus-within) .icon-btn, .icon-btn:is(:hover, :focus-visible) { opacity: 1; }
+.icon-btn:hover { background: var(--hover-bg); }
+.icon-btn:active { background: var(--active-bg); }
+
+.linkseg { display: inline-flex; gap: var(--space-2); margin-left: calc(-1 * var(--space-1)); }
+.linkseg__btn {
+  min-height: 32px; padding: 0 var(--space-1); font-size: 14px; color: var(--text-muted);
+  text-underline-offset: .3em; text-decoration: underline 2px solid transparent;
+  transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+}
+.linkseg__btn:hover { color: var(--text); }
+.linkseg__btn[aria-pressed="true"] { color: var(--text); text-decoration-color: var(--accent); }
+
+.link-btn { min-height: 32px; padding: 0 var(--space-1); margin-right: calc(-1 * var(--space-1)); color: var(--accent); font-size: 14px; transition: color var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+.link-btn:hover { opacity: .8; text-decoration: underline; text-underline-offset: .2em; }
+.link-btn:active, .linkseg__btn:active, .greeting__name:active { opacity: .6; }
+
+/* quote */
+.quote {
+  position: relative;
+  grid-column: 1; grid-row: 2; align-self: end;
+  width: min(60ch, 100%);
+  padding: var(--space-5) calc(var(--space-3) + 2 * var(--icon-btn) + var(--space-2)) var(--space-5) var(--space-5);
+}
+.quote__text { position: relative; font-size: 18px; line-height: 1.55; letter-spacing: .005em; text-wrap: pretty; quotes: "\201C" "\201D"; }
+/* the opening mark hangs in the left padding so the text edge stays flush with the author */
+.quote__text::before { content: open-quote; position: absolute; left: -.62em; top: -.08em; color: var(--text-muted); transition: color var(--dur) var(--ease); }
+.quote__text::after { content: close-quote; color: var(--text-muted); }
+.quote__text, .quote__author, .quote__keys, .quote__hint, .quote__back { transition: opacity var(--dur) var(--ease); }
+.quote--fading :is(.quote__text, .quote__author, .quote__keys, .quote__back) { opacity: 0; }
+.quote__author { margin-top: var(--space-3); color: var(--text-muted); font-size: 14px; letter-spacing: .01em; }
+.quote__author::before { content: "\2014  "; }
+.quote__next, .quote__keep { position: absolute; top: var(--space-3); right: var(--space-3); opacity: 0; }
+.quote__next { right: calc(var(--space-3) + var(--icon-btn)); } /* refresh left, pin in the far corner */
+.quote:is(:hover, :focus-within) :is(.quote__next, .quote__keep) { opacity: 1; }
+@media (hover: none) { .quote__next, .quote__keep { opacity: .6; } }
+/* kept: the pin stays lit at rest and the opening mark turns coral */
+.quote--kept .quote__keep { opacity: 1; color: var(--accent); }
+.quote--kept .quote__keep svg { fill: currentColor; }
+.quote--kept .quote__text::before { color: var(--accent); }
+
+/* keys view: the same card with the key list in place of the quote */
+.quote__keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--space-4) var(--space-5); font-size: 15px; }
+.quote__keys dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); align-items: center; }
+.quote__keys dl > div { display: contents; }
+.quote__group { margin-bottom: var(--space-2); }
+.quote__keys dt { justify-self: start; }
+.quote__keys dd { margin: 0; }
+kbd { border: 1px solid var(--glass-border); border-radius: var(--radius-check); background: var(--field-bg); color: var(--text-muted); font: 500 12px var(--font-sans); }
+.quote__keys kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; }
+.quote__hint, .quote__back { position: absolute; right: var(--space-3); bottom: var(--space-2); padding: 2px 6px; border-radius: var(--radius-field); font-size: 12px; line-height: 1.4; color: var(--text-muted); }
+.quote__hint { opacity: 0; }
+.quote__hint::before, .quote__back::before { content: ""; position: absolute; inset: -6px; } /* 32px hit area, same look */
+.quote:is(:hover, :focus-within) .quote__hint { opacity: .8; }
+@media (hover: none) { .quote__hint { opacity: .8; } }
+
+/* todos */
+.todos {
+  grid-column: 2; grid-row: 1 / span 2; align-self: start; justify-self: stretch;
+  position: relative; padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3);
+  max-height: calc(100dvh - 2 * var(--page-pad));
+} /* 32px side gutters: the drag grip lives in the left one, content stays on one edge */
+.todos__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-1); }
+.todos__title { font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+.todos__list {
+  flex: 1 1 auto; min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+  padding: 4px 8px 4px 24px; /* room inside the scroll box for focus rings, the grip and a lifted row's border, without moving the rows */
+  margin: -4px -8px -4px -24px;
+}
+.todos__list:empty { display: none; }
+
+.todo {
+  position: relative;
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--row-h);
+  padding: var(--space-1) 0;
+}
+.todo__check {
+  appearance: none; flex: none; width: 18px; height: 18px; margin: 0;
+  border: 1.5px solid var(--check-border); border-radius: var(--radius-check);
+  background: transparent center / 12px 12px no-repeat;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.todo__check:hover { border-color: var(--check-border-hover); }
+.todo__check:checked {
+  background-color: var(--accent); border-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpolyline points='2.5 6.2 4.9 8.5 9.5 3.5' fill='none' stroke='%23131316' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.todo__text { flex: 1; min-width: 0; text-wrap: pretty; overflow-wrap: anywhere; cursor: pointer; transition: color var(--dur) var(--ease); }
+.todo--done .todo__text { color: var(--text-muted); text-decoration: line-through; }
+.todo__edit { flex: 1; min-width: 0; height: var(--icon-btn); padding-inline: 6px; margin-left: -7px; }
+.todo--editing .todo__text, .todo--editing [data-action], .todo--editing .todo__grip, .todo--editing .todo__age { display: none; }
+/* the age is invisible at rest and fades in on hover/focus; the text wraps before it, never the other way */
+.todo--aged .todo__text { flex: 0 1 auto; }
+.todo__age { flex: 1; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; opacity: 0; transition: opacity var(--dur) var(--ease); }
+.todo:is(:hover, :focus-within) .todo__age { opacity: 1; }
+@media (hover: none) { .todo__age { opacity: 1; } }
+
+/* drag grip: six dots in the row's left gutter */
+.todo__grip {
+  position: absolute; left: -21px; top: 50%; width: 10px; height: 15px; margin-top: -7.5px;
+  background: radial-gradient(circle, var(--grip) 1.3px, transparent 1.6px) 0 0 / 5px 5px;
+  cursor: grab; opacity: 0; touch-action: none; user-select: none;
+  transition: opacity var(--dur) var(--ease);
+}
+.todo__grip::before { content: ""; position: absolute; inset: -10px -11px; } /* the hit area runs on to the row edge, so hover never drops between gutter and row */
+.todo:hover .todo__grip, .todo--dragging .todo__grip { opacity: 1; } /* pointer only: keyboard users get the Alt+arrows hint */
+/* the lift is opaque so the row it passes over never shows through, and sits outside the content so text neither moves nor re-wraps; no transition, the row tracks the pointer */
+.todo--dragging { z-index: 1; cursor: grabbing; background: linear-gradient(var(--field-bg), var(--field-bg)), var(--bg); border: 1px solid var(--glass-border); border-radius: var(--radius-field); margin: -1px -7px; padding-inline: 6px; transition: none; }
+.todo--dragging .todo__grip { cursor: grabbing; left: -15px; } /* held where it was: the row's edge moved 6px in */
+.todos__list--sorting .todo:not(.todo--dragging) { transition: transform var(--dur) var(--ease); }
+
+/* undo row: the deleted row stays in place and a coral hairline drains over the undo window */
+.todo-undo { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: var(--row-h); color: var(--text-muted); font-size: 14px; }
+.todo-undo q { display: inline-block; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: var(--text); quotes: "\201C" "\201D"; }
+.todo-undo .link-btn { margin-left: auto; }
+.todo-undo__hair { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--accent); transform-origin: left; animation: undo-drain linear forwards; /* duration is set inline from UI.undoMs */ }
+@keyframes undo-drain { to { transform: scaleX(0); } }
+
+.todos__empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4) 0 var(--space-1); text-align: center; }
+.todos__ripple { position: relative; width: 96px; height: 56px; margin-bottom: var(--space-1); }
+.todos__ring { position: absolute; left: 50%; top: 50%; border: 1px solid var(--text); border-radius: 50%; transform: translate(-50%, -50%); }
+.todos__ring--1 { width: 28px; height: 14px; opacity: .18; }
+.todos__ring--2 { width: 60px; height: 28px; opacity: .1; }
+.todos__ring--3 { width: 92px; height: 44px; opacity: .05; }
+@keyframes ripple-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: no-preference) { .todos__ring--1 { animation: ripple-pulse 5s ease-in-out infinite; } }
+
+/* the focus-mode exit note and the reorder hint sit in the panel's bottom padding: no layout space at rest, no shift when they appear */
+.todos__leave, .todos__hint { position: absolute; left: var(--space-6); bottom: var(--space-1); line-height: 18px; font-size: 14px; color: var(--text-muted); transition: opacity var(--dur) var(--ease); }
+.todos__leave { pointer-events: none; }
+.todos__leave--out { opacity: 0; }
+.todos__hint { opacity: 0; }
+.todos:has(.todo :focus-visible:not(.todo__edit)) .todos__hint { opacity: 1; } /* keyboard focus only */
+.todos__list:empty + .todos__hint { display: none; }
+
+.todos__form { position: relative; }
+.todos__form .field { padding-right: 72px; }
+.todos__key {
+  position: absolute; right: var(--space-3); top: 50%; transform: translateY(-50%);
+  padding: 3px 6px; line-height: 1; pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.todos__form:focus-within .todos__key:not(.todos__key--enter) { opacity: 0; transform: translateY(-50%) translateX(4px); }
+
+.todos__footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
+.todos__open, .todos__count { color: var(--text-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* narrow: one stacked column, both glass cards share the same left and right edge */
+@media (max-width: 899px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: var(--space-5); align-content: start; }
+  .hero, .todos, .quote { grid-column: auto; grid-row: auto; align-self: auto; }
+  .todos, .quote { width: 100%; }
+}
+
+/* focus mode (f): the hero pieces (data-focus-fade) fade but keep their boxes. In the panel the hidden parts leave the layout (focus.js eases the height over 160 ms) and the glass fades, so the add field and the first open task float on the pond. The panel keeps `.glass` for the resize observer in main.js. */
+[data-focus-fade] { transition: opacity var(--dur) var(--ease), visibility var(--dur) linear; } /* visibility flips at the end going out and at the start coming back */
+body[data-focus] [data-focus-fade] { opacity: 0; visibility: hidden; }
+body[data-focus] :is(.todos__head, .todos__hint, .todos__footer, .todos__list > :not(.todo), .todo--done, .todo:not(.todo--done) ~ .todo) { display: none; }
+body[data-focus] .todos.glass { background-color: transparent; border-color: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+.todos.glass { transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), backdrop-filter var(--dur) var(--ease), -webkit-backdrop-filter var(--dur) var(--ease); }
+
+/* reduced motion: every transition runs on --dur, so one token zeroes them all */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+  .todo-undo__hair { display: none; }
+}

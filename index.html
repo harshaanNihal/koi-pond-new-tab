@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Tab</title>
+  <meta name="description" content="A calm new tab: a clock, a greeting and a todo list over a pond of koi that swim through a field of code.">
+  <link rel="icon" href="data:,"><!-- no icon in the tab; the extension icon lives in the manifest -->
+  <link rel="preload" href="fonts/IBMPlexSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/IBMPlexMono-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="pond" aria-hidden="true"><canvas class="pond__code"></canvas><canvas class="pond__koi"></canvas></div>
+  <main class="layout" aria-keyshortcuts="f">
+    <section class="hero">
+      <h1 class="sr-only">New tab</h1>
+      <p class="clock" data-focus-fade><span class="clock__date"><time></time></span><time class="clock__time" datetime=""></time><span class="clock__period"></span></p>
+      <div class="greeting" data-focus-fade>
+        <p class="greeting__text"><span class="greeting__hello"></span><button type="button" class="greeting__name" hidden><span class="greeting__name-text" dir="auto"></span><span class="sr-only"> (change name)</span></button></p>
+        <form class="greeting__form" hidden><label class="sr-only" for="name-input">Your name</label>
+          <input id="name-input" class="field" placeholder="Your name" autocomplete="off"></form>
+      </div>
+    </section>
+    <aside class="todos glass" aria-labelledby="todos-title">
+      <div class="todos__head"><h2 id="todos-title" class="todos__title">Todo</h2><span class="todos__open" aria-live="polite"></span></div>
+      <form class="todos__form"><label class="sr-only" for="todo-input">New task</label>
+        <span id="todo-input-hint" class="sr-only">Press / anywhere on the page to jump to this field.</span>
+        <input id="todo-input" dir="auto" class="field" placeholder="Add a task" autocomplete="off" aria-keyshortcuts="/" aria-describedby="todo-input-hint">
+        <kbd class="todos__key" aria-hidden="true">/</kbd></form>
+      <ul class="todos__list"></ul>
+      <p class="todos__hint" aria-hidden="true">Alt+&uarr; &darr; to move</p>
+      <p class="todos__count todos__error" role="alert" hidden></p>
+      <p class="sr-only todos__announce" aria-live="polite"></p>
+      <p class="todos__count todos__status" role="status"></p>
+      <footer class="todos__footer" hidden>
+        <div class="linkseg" role="group" aria-label="Filter tasks">
+          <button type="button" class="linkseg__btn" data-filter="all">All</button>
+          <button type="button" class="linkseg__btn" data-filter="active">Active</button>
+          <button type="button" class="linkseg__btn" data-filter="done">Done</button>
+        </div>
+        <button type="button" class="link-btn todos__clear" hidden>Clear done</button>
+      </footer>
+    </aside>
+    <figure class="quote glass" data-focus-fade>
+      <blockquote class="quote__text"></blockquote>
+      <figcaption class="quote__author"></figcaption>
+      <button type="button" class="icon-btn quote__next" aria-label="Next quote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+      <button type="button" class="icon-btn quote__keep" aria-pressed="false" aria-label="Keep this quote" title="Keep this quote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3.5 3.5V15h-11v-2.5L10 9Z"/></svg></button>
+      <div class="quote__keys" hidden>
+        <section><h3 class="quote__group">Anywhere</h3><dl>
+          <div><dt><kbd>/</kbd></dt><dd>Add a task</dd></div>
+          <div><dt><kbd>f</kbd></dt><dd>Focus mode</dd></div>
+          <div><dt><kbd>?</kbd></dt><dd>These keys</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Back</dd></div>
+        </dl></section>
+        <section><h3 class="quote__group">On a task</h3><dl>
+          <div><dt><kbd>&uarr;</kbd> <kbd>&darr;</kbd></dt><dd>Move between tasks</dd></div>
+          <div><dt><kbd>Alt</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd></dt><dd>Move a task</dd></div>
+          <div><dt><kbd>e</kbd></dt><dd>Edit</dd></div>
+          <div><dt><kbd>Delete</kbd></dt><dd>Delete</dd></div>
+          <div><dt><kbd data-mod>Ctrl</kbd> <kbd>Z</kbd></dt><dd>Undo</dd></div>
+        </dl></section>
+      </div>
+      <button type="button" class="quote__hint" aria-keyshortcuts="?">? keys</button>
+      <button type="button" class="quote__back" hidden>Back</button>
+      <p class="quote__live sr-only" aria-live="polite"></p>
+    </figure>
+  </main>
+  <template id="todo-item">
+    <li class="todo">
+      <span class="todo__grip" aria-hidden="true"></span>
+      <input type="checkbox" class="todo__check">
+      <label class="todo__text" dir="auto"></label>
+      <input dir="auto" class="field todo__edit" hidden aria-label="Edit task">
+      <button type="button" class="icon-btn" data-action="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button type="button" class="icon-btn" data-action="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </li>
+  </template>
+  <template id="undo-row">
+    <li class="todo-undo"><span class="todo-undo__msg">Deleted <q></q></span><button type="button" class="link-btn">Undo</button><i class="todo-undo__hair"></i></li>
+  </template>
+  <template id="empty-row">
+    <li class="todos__empty"><div class="todos__ripple"><i class="todos__ring todos__ring--1"></i><i class="todos__ring todos__ring--2"></i><i class="todos__ring todos__ring--3"></i></div><p class="todos__count"></p><button type="button" class="link-btn">Show all</button></li>
+  </template>
+  <p class="sr-only focus__live" aria-live="polite"></p>
+  <script src="app.js"></script>
+</body>
+</html>
